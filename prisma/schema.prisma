@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Difficulty {
+  easy
+  medium
+  hard
+  tricky
+}
+
+enum BoardStatus {
+  draft
+  submission
+  approved
+  scheduled
+  published
+  rejected
+  retired
+}
+
+enum HiddenColor {
+  yellow
+  green
+  blue
+  purple
+}
+
+model UserScore {
+  id                 String   @id @default(cuid())
+  createdAt          DateTime @default(now())
+  playerName         String
+  scoreTotal         Int
+  round1Score        Int
+  round2Score        Int
+  round3Score        Int
+  round4Score        Int
+  totalTimeRemaining Int
+  completionTs       DateTime @default(now())
+  playDate           DateTime
+}
+
+model SpeedBoard {
+  id         String      @id @default(cuid())
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  title      String?
+  sourceWords Json
+  difficulty Difficulty
+  status     BoardStatus @default(draft)
+  authorName String
+  notes      String?
+  groups     SpeedGroup[]
+  dailySetBoards DailySetBoard[]
+}
+
+model SpeedGroup {
+  id          String      @id @default(cuid())
+  boardId     String
+  groupIndex  Int
+  label       String
+  words       Json
+  hiddenColor HiddenColor
+  board       SpeedBoard  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@unique([boardId, groupIndex])
+}
+
+model DailySet {
+  id         String         @id @default(cuid())
+  playDate   DateTime       @unique
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  boards     DailySetBoard[]
+}
+
+model DailySetBoard {
+  id         String   @id @default(cuid())
+  dailySetId String
+  boardId    String
+  roundIndex Int
+  dailySet   DailySet  @relation(fields: [dailySetId], references: [id], onDelete: Cascade)
+  board      SpeedBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+
+  @@unique([dailySetId, roundIndex])
+  @@unique([boardId])
+}
+
+model SpeedSubmission {
+  id              String      @id @default(cuid())
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  displayName     String
+  email           String?
+  sourceWords     Json
+  groups          Json
+  labels          Json
+  notes           String?
+  authorName      String
+  originalWorkAck Boolean
+  status          BoardStatus @default(submission)
+}
+
+model WorkshopPetition {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  displayName String
+  message    String
+  sourceWords Json
+  contactEmail String?
+}

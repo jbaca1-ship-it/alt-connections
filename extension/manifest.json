@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Alt Connections Importer",
+  "version": "0.1.0",
+  "description": "Read the 16 visible NYT Connections words from the open page and open Alt Connections.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://www.nytimes.com/games/connections*"],
+  "action": {
+    "default_title": "Alt Connections",
+    "default_popup": "popup.html"
+  }
+}
